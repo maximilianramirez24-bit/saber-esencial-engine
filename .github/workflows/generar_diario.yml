@@ -1,0 +1,30 @@
+name: Generar Artículos SEO
+on:
+  schedule:
+    - cron: '0 9 * * *' # Se ejecuta todos los días a las 9 AM
+  workflow_dispatch: # Permite ejecutarlo manualmente desde GitHub cuando quieras
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Configurar Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Instalar dependencias
+        run: pip install requests python-dotenv supabase anthropic
+      - name: Ejecutar script
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python generar_articulos.py
+      - name: Subir cambios
+        run: |
+          git config --global user.name 'GitHub Action'
+          git config --global user.email 'action@github.com'
+          git add src/articulos/
+          git commit -m "Nuevo artículo generado automáticamente" || echo "Sin cambios"
+          git push
